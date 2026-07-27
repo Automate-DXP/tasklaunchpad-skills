@@ -33,6 +33,12 @@ Task rows already carry `projectName`, `milestoneName`, and `assigneeName`. Pull
 descriptions with `get_task` only for the two or three items that need a sentence of
 explanation.
 
+`list_tasks` stops at 50 rows and sets `nextOffset` when there are more. A long-running
+project will hit that on the completed bucket. Page until `nextOffset` is null before
+you claim what shipped — a status update that silently omits work is worse than a late
+one. Bound `dueFrom` to the reporting window so you aren't paging through project
+history to describe a fortnight.
+
 ## 3. Write
 
 ```

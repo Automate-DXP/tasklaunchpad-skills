@@ -33,7 +33,9 @@ Do not create a task for a step that is really an acceptance criterion — put t
 the description.
 
 Check `list_tasks` on the project first. Do not recreate work that already exists;
-propose updating those instead.
+propose updating those instead. That call stops at 50 rows and sets `nextOffset` when
+there are more — page until it clears, because a half-read list is how you end up
+creating a duplicate of something already in flight.
 
 ## 4. Fill the form
 
