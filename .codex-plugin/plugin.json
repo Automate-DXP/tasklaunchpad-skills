@@ -1,7 +1,7 @@
 {
   "name": "tasklaunchpad",
   "version": "0.1.0",
-  "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, and client status briefs.",
+  "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, client status briefs, and release notes.",
   "author": {
     "name": "AutomatedXP",
     "url": "https://github.com/Automate-DXP/tasklaunchpad-skills"
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Task LaunchPad",
     "shortDescription": "Project, task, and time workflows for Task LaunchPad",
-    "longDescription": "Six workflow skills for the Task LaunchPad MCP server: reconstruct and log a timesheet, triage your day, break a spec into tasks, run a manager portfolio review, audit a billing period before invoicing, and write a client status brief. Requires the Task LaunchPad MCP server to be connected.",
+    "longDescription": "Seven workflow skills for the Task LaunchPad MCP server: reconstruct and log a timesheet, triage your day, break a spec into tasks, run a manager portfolio review, audit a billing period before invoicing, write a client status brief, and turn a finished git branch into release documentation. Requires the Task LaunchPad MCP server to be connected.",
     "developerName": "AutomatedXP",
     "category": "Productivity",
     "capabilities": [
@@ -21,7 +21,8 @@
     "defaultPrompt": [
       "Log my time for this week from these notes.",
       "What's on my plate today?",
-      "Run a portfolio review for the last two weeks."
+      "Run a portfolio review for the last two weeks.",
+      "Document what shipped on this branch."
     ],
     "websiteURL": "https://automatedxp.com"
   },

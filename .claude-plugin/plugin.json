@@ -1,7 +1,7 @@
 {
   "name": "tasklaunchpad",
   "version": "0.1.0",
-  "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, and client status briefs.",
+  "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, client status briefs, and release notes.",
   "author": {
     "name": "AutomatedXP",
     "url": "https://github.com/Automate-DXP/tasklaunchpad-skills"

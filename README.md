@@ -8,12 +8,17 @@ These are prompts, not code. Each skill tells the agent which MCP tools to call,
 order, and what judgment to apply between the calls. Nothing here executes on your
 machine or ours.
 
+The one exception is `release-notes`, which asks your agent to run read-only git
+commands (`git log`, `git diff --stat`, `git merge-base`) in the repo you point it at, so
+it can describe what actually shipped. It never writes to your repository.
+
 | Skill | Who | Writes? | What it does |
 |---|---|---|---|
 | `timesheet` | everyone | yes, after approval | Reconstruct a day or week from notes, calendar, or commits and log it |
 | `my-day` | everyone | no | Morning triage: overdue, blocked, in QA, due today — ranked |
 | `scope-to-tasks` | everyone | yes, after approval | Spec, work request, or meeting notes → fully-formed tasks |
 | `project-brief` | everyone | no | Client-ready status update for one project |
+| `release-notes` | everyone | yes, after approval | Read a finished git branch → entries in that day's release doc |
 | `portfolio-review` | manager | no | Weekly cross-project health: hours, overdue work, load |
 | `billing-check` | manager | only on explicit approval | Audit a billing period before you invoice |
 
@@ -63,6 +68,8 @@ matching skill itself:
 > break this spec into tasks on the Acme redesign
 >
 > write a status update for Acme I can send the client
+>
+> document what shipped on this branch
 
 Every skill that writes drafts a table and waits for your approval first. The read-only
 ones never call a write tool at all.
