@@ -9,6 +9,9 @@ Turn a finished branch into release documentation on the project's **Releases** 
 Run it when the work is done — right before or right after the PR lands. **Draft first,
 write only after approval.**
 
+Entries are **short and non-technical** — a title and a couple of sentences, written for
+the whole team rather than for engineers. Only features and fixes get logged.
+
 ## The model: one doc per day
 
 A project's releases are organized as **one document per calendar day** (US Central).
@@ -54,58 +57,69 @@ another).
 
 ## 3. Split the work into entries
 
-One entry per shippable thing, not one per commit and not one per branch. Several
-entries filed on the same date read as sections of that day's doc, so err toward
-separate entries over one lumped entry.
+**Two kinds only: `feature` (something new you can do) and `fix` (something broken now
+works).** The audience is the whole team, most of whom don't read code.
 
+- One entry per thing a teammate would actually notice. Not one per commit, not one per
+  branch.
 - A branch that builds one feature → **one** `feature` entry.
-- A branch that also fixed unrelated bugs along the way → the feature entry plus a
-  separate `fix` entry for each, because someone scanning for "when did we fix X" needs
-  to find X on its own line.
-- Dependency bumps, refactors, and config changes with no user-visible effect → one
-  `chore` entry, or leave them out entirely if nothing changed for anyone.
-
-`kind` is `feature`, `fix`, or `chore`.
+- Bugs fixed along the way → a separate `fix` entry each, so "when did we fix X" is
+  findable on its own line.
+- **Skip everything else.** Refactors, dependency bumps, regenerated types, migration
+  file renames, test-only changes, internal cleanup. Nobody on the team reads those and
+  they bury the entries that matter. Do not file `chore` entries.
+- Bugs caught in review *before* the work shipped are not fixes — they never reached
+  anyone. Fold the behavior they settled into the feature entry instead.
+- If the entire branch is internal-only, say so and write nothing. Ask before filing
+  anything at all.
 
 ## 4. Draft
 
-Show the entries before writing. For each:
+Show the entries before writing. An entry is **a title and a short description. That's
+it.**
 
 ```
-[feature] <Title — what shipped, in plain language>
-released <YYYY-MM-DD>   branch <branch>   <sha>
+[feature] Prev/next paging on the QA review screen
+released <YYYY-MM-DD>
 
-<One or two sentences: what this does and who it is for.>
-
-What changed
-- <Concrete change, in terms of behavior not files>
-- <...>
-
-Notes
-- <Migration applied, config needed, flag to flip, or follow-up left behind>
+Reviewers can move straight to the next task from the review screen instead of
+going back to the list every time.
 ```
 
-Rules:
-- **Plain text only.** No HTML — the body renders as text, tags will show up literally.
-  Markdown-style `-` bullets are the house style.
-- Write for the person who reads this in six months and was not in the room. "Time page
-  All-time total now rounds once, like Reports" beats "fixed rounding bug".
-- Behavior over implementation. Name a file only when a reader would need it.
-- **Anything with a deploy consequence goes in Notes**: a migration that still needs
-  applying, an env var, a feature flag, a manual backfill. This is the part that gets
-  lost, and the reason the log exists.
-- `releasedOn` defaults to today in US Central, which files the entry in today's doc.
-  Use the merge date instead if the work actually landed on an earlier day — that puts it
-  in that day's doc, where someone looking up "what shipped Tuesday" will find it.
-- Don't pad. A one-line fix gets a one-line entry.
+Rules — you are writing for a teammate who doesn't code:
+- **Title**: plain language, under ~60 characters, names the thing that changed. "Task
+  reminders now follow your schedule", not "refactor reminder cron gate".
+- **Description**: 1–3 sentences, ~50 words max. What you can now do, or what stopped
+  being broken. Then stop.
+- **No jargon, no internals.** No file paths, table or column names, SQL, commit SHAs,
+  function names, or RLS/migration/API talk. If a sentence only makes sense to whoever
+  wrote the code, cut it.
+- Lead with the person, not the system: "You can now…", "Reviewers can now…", "The Time
+  page total no longer…".
+- **Plain text only.** No HTML — the body renders as text, so tags show up literally. At
+  this length bullets are usually unnecessary; use them only for 2–3 genuinely separate
+  points.
+- If the change **isn't usable yet** (a setting still has to be turned on, a flag
+  flipped), add one plain sentence saying so. That is the only operational detail worth a
+  reader's time — leave out every other deploy detail.
+- `releasedOn` defaults to today in US Central. Use the merge date instead if the work
+  actually landed on an earlier day, so someone looking up "what shipped Tuesday" finds
+  it there.
+- Don't pad. Plenty of good entries are one sentence.
+
+Bad → good:
+- "Fixed rounding bug in timeRollups aggregation" → "The All-time total on the Time page
+  now matches Reports."
+- "Add release_notes table + RLS + 2 MCP tools" → "Every project now has a Releases tab
+  showing what shipped each day."
 
 Ask for corrections. Fix and re-show if the user changes anything material.
 
 ## 5. Write
 
 `create_release_note` per entry, with `projectId`, `title`, `body`, `kind`, plus
-`branch` and `commitSha` from step 1 — that provenance is what lets someone trace an
-entry back to the code.
+`branch` and `commitSha` from step 1. Those last two are separate fields, not body text —
+they keep the entry traceable to the code without putting a SHA in front of a reader.
 
 It returns the saved record. Report from that response; do not re-read with
 `list_release_notes`. Tell the user which day's doc the entries landed in, on which
