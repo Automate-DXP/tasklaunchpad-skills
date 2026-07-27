@@ -136,6 +136,19 @@ doc" button if they want to paste the whole day into Slack or a changelog.
 
 ## Fixing mistakes
 
-There is no update or delete tool here on purpose — release documentation should not be
-silently rewritten by an agent. Send the user to the project's **Releases** tab to edit
-or remove an entry by hand.
+`update_release_note` changes only the GitHub PR link. Use it when the user explicitly
+asks to attach, replace, or clear that provenance on an existing entry. Do not silently
+rewrite release documentation; send the user to the project's **Releases** tab to edit
+the title, description, kind, date, or to remove an entry.
+
+## Backfilling GitHub PR links
+
+When the user explicitly asks to add links to existing releases:
+
+1. Page through `list_release_notes` for the selected project.
+2. Resolve each exact `commitSha` through GitHub's commit-to-pull-request lookup. Fall
+   back to the stored `branch` only when the commit has no associated PR.
+3. Show any ambiguous or unmatched entries instead of guessing. A matching title alone
+   is not enough.
+4. Call `update_release_note` once per confirmed entry with its `id` and exact
+   `githubPrUrl`. Report from each saved response; do not create replacement entries.
