@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Read everything that happened on the current git branch and add it to the day's release doc on a Task LaunchPad project, so each project accumulates a dated set of daily release documents. Use when the user says "document this release", "write release notes", "I just finished this feature", "log what shipped", "add this to the release doc", or asks what shipped on a project.
+description: Read everything that happened on the current git branch and add it to the day's release doc on a Task LaunchPad project, preserving the originating GitHub pull request when available. Use when the user says "document this release", "write release notes", "I just finished this feature", "log what shipped", "add this to the release doc", or asks what shipped on a project.
 ---
 
 # Release Notes
@@ -33,15 +33,20 @@ git rev-parse HEAD                              # head commit sha
 git merge-base origin/main HEAD                 # where the branch diverged  →  $BASE
 git log --no-merges --format='%h %s%n%b' $BASE..HEAD
 git diff --stat $BASE..HEAD
+gh pr view --json url --jq .url                 # GitHub PR URL, when one exists
 ```
 
 If the branch **is** the default branch, or `$BASE..HEAD` is empty, say so and ask what
 range to document rather than inventing one. If the user names a PR instead, `gh pr view
-<n> --json title,body,commits,files` is an acceptable substitute.
+<n> --json title,body,commits,files,url` is an acceptable substitute.
 
 Read the commit bodies and the changed file list, not just the subject lines — the
 subjects say what was touched, the bodies and the diffstat say what actually changed.
 Read the actual diff for anything you can't explain from the commit messages.
+
+Keep the exact `url` returned by `gh pr view` as `githubPrUrl`. If the branch has no
+GitHub PR, `gh` is unavailable, or the remote is not github.com, leave `githubPrUrl`
+unset. Never construct a PR URL from a branch name, commit, or guessed repository.
 
 ## 2. Resolve the project
 
@@ -81,6 +86,7 @@ it.**
 ```
 [feature] Prev/next paging on the QA review screen
 released <YYYY-MM-DD>
+GitHub PR: <url, only when gh pr view returned one>
 
 Reviewers can move straight to the next task from the review screen instead of
 going back to the list every time.
@@ -105,6 +111,7 @@ Rules — you are writing for a teammate who doesn't code:
 - `releasedOn` defaults to today in US Central. Use the merge date instead if the work
   actually landed on an earlier day, so someone looking up "what shipped Tuesday" finds
   it there.
+- Keep the GitHub PR URL in draft metadata, not in the title or description.
 - Don't pad. Plenty of good entries are one sentence.
 
 Bad → good:
@@ -118,8 +125,9 @@ Ask for corrections. Fix and re-show if the user changes anything material.
 ## 5. Write
 
 `create_release_note` per entry, with `projectId`, `title`, `body`, `kind`, plus
-`branch` and `commitSha` from step 1. Those last two are separate fields, not body text —
-they keep the entry traceable to the code without putting a SHA in front of a reader.
+`branch` and `commitSha` from step 1. When `gh pr view` returned a URL, also pass it as
+`githubPrUrl`. These are separate fields, not body text — they keep the entry traceable
+without putting technical metadata in front of a reader.
 
 It returns the saved record. Report from that response; do not re-read with
 `list_release_notes`. Tell the user which day's doc the entries landed in, on which
@@ -128,6 +136,19 @@ doc" button if they want to paste the whole day into Slack or a changelog.
 
 ## Fixing mistakes
 
-There is no update or delete tool here on purpose — release documentation should not be
-silently rewritten by an agent. Send the user to the project's **Releases** tab to edit
-or remove an entry by hand.
+`update_release_note` changes only the GitHub PR link. Use it when the user explicitly
+asks to attach, replace, or clear that provenance on an existing entry. Do not silently
+rewrite release documentation; send the user to the project's **Releases** tab to edit
+the title, description, kind, date, or to remove an entry.
+
+## Backfilling GitHub PR links
+
+When the user explicitly asks to add links to existing releases:
+
+1. Page through `list_release_notes` for the selected project.
+2. Resolve each exact `commitSha` through GitHub's commit-to-pull-request lookup. Fall
+   back to the stored `branch` only when the commit has no associated PR.
+3. Show any ambiguous or unmatched entries instead of guessing. A matching title alone
+   is not enough.
+4. Call `update_release_note` once per confirmed entry with its `id` and exact
+   `githubPrUrl`. Report from each saved response; do not create replacement entries.

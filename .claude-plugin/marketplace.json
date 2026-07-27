@@ -8,7 +8,7 @@
     {
       "name": "tasklaunchpad",
       "source": "./",
-      "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, client status briefs, and release notes.",
+      "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, client status briefs, and release notes with GitHub PR links.",
       "version": "0.1.0"
     }
   ]
