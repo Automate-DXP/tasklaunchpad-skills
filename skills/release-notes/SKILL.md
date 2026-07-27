@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Read everything that happened on the current git branch and add it to the day's release doc on a Task LaunchPad project, so each project accumulates a dated set of daily release documents. Use when the user says "document this release", "write release notes", "I just finished this feature", "log what shipped", "add this to the release doc", or asks what shipped on a project.
+description: Read everything that happened on the current git branch and add it to the day's release doc on a Task LaunchPad project, preserving the originating GitHub pull request when available. Use when the user says "document this release", "write release notes", "I just finished this feature", "log what shipped", "add this to the release doc", or asks what shipped on a project.
 ---
 
 # Release Notes
@@ -33,15 +33,20 @@ git rev-parse HEAD                              # head commit sha
 git merge-base origin/main HEAD                 # where the branch diverged  →  $BASE
 git log --no-merges --format='%h %s%n%b' $BASE..HEAD
 git diff --stat $BASE..HEAD
+gh pr view --json url --jq .url                 # GitHub PR URL, when one exists
 ```
 
 If the branch **is** the default branch, or `$BASE..HEAD` is empty, say so and ask what
 range to document rather than inventing one. If the user names a PR instead, `gh pr view
-<n> --json title,body,commits,files` is an acceptable substitute.
+<n> --json title,body,commits,files,url` is an acceptable substitute.
 
 Read the commit bodies and the changed file list, not just the subject lines — the
 subjects say what was touched, the bodies and the diffstat say what actually changed.
 Read the actual diff for anything you can't explain from the commit messages.
+
+Keep the exact `url` returned by `gh pr view` as `githubPrUrl`. If the branch has no
+GitHub PR, `gh` is unavailable, or the remote is not github.com, leave `githubPrUrl`
+unset. Never construct a PR URL from a branch name, commit, or guessed repository.
 
 ## 2. Resolve the project
 
@@ -81,6 +86,7 @@ it.**
 ```
 [feature] Prev/next paging on the QA review screen
 released <YYYY-MM-DD>
+GitHub PR: <url, only when gh pr view returned one>
 
 Reviewers can move straight to the next task from the review screen instead of
 going back to the list every time.
@@ -105,6 +111,7 @@ Rules — you are writing for a teammate who doesn't code:
 - `releasedOn` defaults to today in US Central. Use the merge date instead if the work
   actually landed on an earlier day, so someone looking up "what shipped Tuesday" finds
   it there.
+- Keep the GitHub PR URL in draft metadata, not in the title or description.
 - Don't pad. Plenty of good entries are one sentence.
 
 Bad → good:
@@ -118,8 +125,9 @@ Ask for corrections. Fix and re-show if the user changes anything material.
 ## 5. Write
 
 `create_release_note` per entry, with `projectId`, `title`, `body`, `kind`, plus
-`branch` and `commitSha` from step 1. Those last two are separate fields, not body text —
-they keep the entry traceable to the code without putting a SHA in front of a reader.
+`branch` and `commitSha` from step 1. When `gh pr view` returned a URL, also pass it as
+`githubPrUrl`. These are separate fields, not body text — they keep the entry traceable
+without putting technical metadata in front of a reader.
 
 It returns the saved record. Report from that response; do not re-read with
 `list_release_notes`. Tell the user which day's doc the entries landed in, on which

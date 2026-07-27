@@ -9,8 +9,9 @@ order, and what judgment to apply between the calls. Nothing here executes on yo
 machine or ours.
 
 The one exception is `release-notes`, which asks your agent to run read-only git
-commands (`git log`, `git diff --stat`, `git merge-base`) in the repo you point it at, so
-it can describe what actually shipped. It never writes to your repository.
+commands (`git log`, `git diff --stat`, `git merge-base`) and `gh pr view` in the repo
+you point it at, so it can describe what actually shipped and link the originating
+GitHub pull request. It never writes to your repository.
 
 | Skill | Who | Writes? | What it does |
 |---|---|---|---|
@@ -18,7 +19,7 @@ it can describe what actually shipped. It never writes to your repository.
 | `my-day` | everyone | no | Morning triage: overdue, blocked, in QA, due today — ranked |
 | `scope-to-tasks` | everyone | yes, after approval | Spec, work request, or meeting notes → fully-formed tasks |
 | `project-brief` | everyone | no | Client-ready status update for one project |
-| `release-notes` | everyone | yes, after approval | Read a finished git branch → entries in that day's release doc |
+| `release-notes` | everyone | yes, after approval | Read a finished git branch → entries in that day's release doc, linked to the GitHub PR when available |
 | `portfolio-review` | manager | no | Weekly cross-project health: hours, overdue work, load |
 | `billing-check` | manager | only on explicit approval | Audit a billing period before you invoice |
 
