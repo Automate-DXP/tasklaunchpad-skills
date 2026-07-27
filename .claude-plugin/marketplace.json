@@ -1,0 +1,15 @@
+{
+  "name": "tasklaunchpad",
+  "owner": {
+    "name": "AutomatedXP",
+    "url": "https://github.com/Automate-DXP/tasklaunchpad-skills"
+  },
+  "plugins": [
+    {
+      "name": "tasklaunchpad",
+      "source": "./",
+      "description": "Workflow skills for the Task LaunchPad MCP server: timesheets, daily triage, scoping, portfolio review, billing audits, and client status briefs.",
+      "version": "0.1.0"
+    }
+  ]
+}
