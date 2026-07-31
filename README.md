@@ -17,10 +17,13 @@ it can describe what actually shipped. It never writes to your repository.
 | `timesheet` | everyone | yes, after approval | Reconstruct a day or week from notes, calendar, or commits and log it |
 | `my-day` | everyone | no | Morning triage: overdue, blocked, in QA, due today — ranked |
 | `scope-to-tasks` | everyone | yes, after approval | Spec, work request, or meeting notes → fully-formed tasks |
+| `comment` | everyone | yes, after approval | Comment on a task or work request, @mentioning whoever needs to see it |
 | `project-brief` | everyone | no | Client-ready status update for one project |
-| `release-notes` | everyone | yes, after approval | Read a finished git branch → entries in that day's release doc |
+| `release-notes` | everyone | yes, after approval | Read a finished git branch → entries in that day's release doc, linked to the GitHub PR when there is one |
 | `portfolio-review` | manager | no | Weekly cross-project health: hours, overdue work, load |
 | `billing-check` | manager | only on explicit approval | Audit a billing period before you invoice |
+| `chase-overdue` | manager | yes, after approval | This week's overdue tasks → one comment per task asking the assignee for an update |
+| `chase-missing-time` | manager | yes, after approval | A project's tasks with no logged time → one comment per task asking for it |
 
 ## Before you install
 
@@ -29,7 +32,7 @@ nothing without it. Settings → MCP in the app gives you the exact commands for
 client, including the sign-in step.
 
 Your existing permissions apply to every call. A skill cannot see or change anything
-your account couldn't already — the two manager-only skills simply refuse for everyone
+your account couldn't already — the manager-only skills simply refuse for everyone
 else.
 
 ## Install
@@ -70,6 +73,10 @@ matching skill itself:
 > write a status update for Acme I can send the client
 >
 > document what shipped on this branch
+>
+> ask @Jane about the blocked payment task
+>
+> chase everything overdue this week
 
 Every skill that writes drafts a table and waits for your approval first. The read-only
 ones never call a write tool at all.
